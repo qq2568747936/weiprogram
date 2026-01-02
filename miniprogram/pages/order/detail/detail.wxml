@@ -1,0 +1,71 @@
+<view class="order-detail-page" wx:if="{{order}}">
+  <!-- 订单状态 -->
+  <view class="status-card status-{{order.status}}">
+    <text class="status-text">{{statusMap[order.status]}}</text>
+    <text class="status-desc" wx:if="{{order.status === 0}}">商家确认后将安排配送</text>
+    <text class="status-desc" wx:if="{{order.status === 1}}">商家已确认，即将配送</text>
+    <text class="status-desc" wx:if="{{order.status === 2}}">商品正在配送中</text>
+    <text class="status-desc" wx:if="{{order.status === 3}}">感谢您的购买</text>
+    <text class="status-desc" wx:if="{{order.status === 4}}">订单已取消</text>
+  </view>
+
+  <!-- 收货信息 -->
+  <view class="section address-section">
+    <view class="section-icon">📍</view>
+    <view class="address-info">
+      <view class="receiver">
+        <text class="name">{{order.receiverName}}</text>
+        <text class="phone">{{order.receiverPhone}}</text>
+      </view>
+      <text class="address">{{order.receiverAddress}}</text>
+    </view>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="section goods-section">
+    <view class="goods-item" wx:for="{{order.items}}" wx:key="id">
+      <image class="goods-image" src="{{item.productImage}}" mode="aspectFill"></image>
+      <view class="goods-info">
+        <text class="goods-name">{{item.productName}}</text>
+        <view class="goods-bottom">
+          <text class="goods-price">¥{{item.price}}/{{item.unit}}</text>
+          <text class="goods-quantity">x{{item.quantity}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="section info-section">
+    <view class="info-row">
+      <text class="label">订单编号</text>
+      <text class="value" bindtap="onCopyOrderNo">{{order.orderNo}} 复制</text>
+    </view>
+    <view class="info-row">
+      <text class="label">下单时间</text>
+      <text class="value">{{order.createdAt}}</text>
+    </view>
+    <view class="info-row" wx:if="{{order.remark}}">
+      <text class="label">备注</text>
+      <text class="value">{{order.remark}}</text>
+    </view>
+  </view>
+
+  <!-- 金额信息 -->
+  <view class="section amount-section">
+    <view class="amount-row total">
+      <text class="label">订单总额</text>
+      <text class="value">¥{{order.totalAmount}}</text>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="footer" wx:if="{{order.status === 0 || order.status === 2}}">
+    <view class="btn cancel" wx:if="{{order.status === 0}}" bindtap="onCancelOrder">取消订单</view>
+    <view class="btn primary" wx:if="{{order.status === 2}}" bindtap="onConfirmReceive">确认收货</view>
+  </view>
+</view>
+
+<view class="loading" wx:else>
+  <text>加载中...</text>
+</view>

@@ -1,0 +1,276 @@
+page {
+  height: 100vh;
+  background-color: var(--background-color);
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* 搜索栏 */
+.search-header {
+  flex-shrink: 0;
+  padding: 16rpx 24rpx;
+  background: linear-gradient(135deg, #07c160, #10b981);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 24rpx;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 36rpx;
+}
+
+.search-icon {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 16rpx;
+  opacity: 0.5;
+}
+
+.search-icon-text {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+}
+
+.search-placeholder {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 主内容区 */
+.main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* 左侧分类栏 */
+.category-sidebar {
+  width: 180rpx;
+  height: 100%;
+  background-color: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.category-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100rpx;
+  padding: 0 16rpx;
+  background-color: #f5f5f5;
+  transition: all 0.3s;
+}
+
+.category-item.active {
+  background-color: #fff;
+}
+
+.category-indicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 40rpx;
+  background: linear-gradient(180deg, #07c160, #10b981);
+  border-radius: 0 3rpx 3rpx 0;
+}
+
+.category-name {
+  font-size: 26rpx;
+  color: var(--text-color-secondary);
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.category-item.active .category-name {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* 右侧商品区域 */
+.product-content {
+  flex: 1;
+  height: 100%;
+  background-color: #fff;
+  padding: 0 16rpx;
+}
+
+.content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 8rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.content-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.content-count {
+  font-size: 24rpx;
+  color: var(--text-color-light);
+}
+
+/* 骨架屏 */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  padding: 16rpx 0;
+}
+
+.skeleton-card {
+  border-radius: 12rpx;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.skeleton-image {
+  width: 100%;
+  height: 200rpx;
+}
+
+.skeleton-info {
+  padding: 16rpx;
+}
+
+.skeleton-title {
+  width: 80%;
+  height: 28rpx;
+  border-radius: 4rpx;
+  margin-bottom: 12rpx;
+}
+
+.skeleton-price {
+  width: 50%;
+  height: 24rpx;
+  border-radius: 4rpx;
+}
+
+/* 商品网格 */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  padding: 16rpx 0;
+}
+
+.product-card {
+  background-color: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  transition: transform 0.3s;
+}
+
+.product-card:active {
+  transform: scale(0.98);
+}
+
+.product-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200rpx;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  background-color: #f5f5f5;
+}
+
+.product-tags {
+  position: absolute;
+  top: 8rpx;
+  left: 8rpx;
+  display: flex;
+  gap: 6rpx;
+}
+
+.product-info {
+  padding: 16rpx;
+}
+
+.product-name {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--text-color);
+  line-height: 1.4;
+  height: 72rpx;
+  margin-bottom: 8rpx;
+}
+
+.product-meta {
+  margin-bottom: 8rpx;
+}
+
+.meta-text {
+  font-size: 22rpx;
+  color: var(--text-color-light);
+  background-color: #f5f5f5;
+  padding: 4rpx 8rpx;
+  border-radius: 4rpx;
+}
+
+.product-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.price-box {
+  display: flex;
+  align-items: baseline;
+}
+
+.price-value {
+  font-size: 32rpx;
+}
+
+.product-unit {
+  font-size: 22rpx;
+  color: var(--text-color-light);
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 100rpx 40rpx;
+}
+
+.empty-icon {
+  width: 160rpx;
+  height: 160rpx;
+  opacity: 0.6;
+}
+
+/* 加载更多 */
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  gap: 12rpx;
+}
+
+.load-more-text {
+  font-size: 24rpx;
+  color: var(--text-color-light);
+}
+
+/* 登录提示 */
+.login-tip {
+  font-size: 24rpx;
+  color: #ff4d4f;
+}

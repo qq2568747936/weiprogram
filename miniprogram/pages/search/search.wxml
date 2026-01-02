@@ -1,0 +1,128 @@
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-header">
+    <view class="search-box">
+      <text class="search-icon-text">🔍</text>
+      <input 
+        class="search-input" 
+        type="text" 
+        placeholder="搜索商品" 
+        value="{{keyword}}"
+        focus="{{true}}"
+        confirm-type="search"
+        bindinput="onInput"
+        bindconfirm="onSearch"
+      />
+      <text 
+        class="clear-icon-text" 
+        wx:if="{{keyword}}"
+        bindtap="onClearInput"
+      >✕</text>
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <!-- 搜索前显示历史和热门 -->
+  <block wx:if="{{!searched}}">
+    <!-- 搜索历史 -->
+    <view class="history-section" wx:if="{{searchHistory.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">搜索历史</text>
+        <view class="clear-btn" bindtap="onClearHistory">
+          <text>🗑️ 清空</text>
+        </view>
+      </view>
+      <view class="keyword-list">
+        <view 
+          class="keyword-item" 
+          wx:for="{{searchHistory}}" 
+          wx:key="index"
+          bindtap="onHistoryTap"
+          data-keyword="{{item}}"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <!-- 热门搜索 -->
+    <view class="hot-section">
+      <view class="section-header">
+        <text class="section-title">热门搜索</text>
+      </view>
+      <view class="keyword-list">
+        <view 
+          class="keyword-item hot" 
+          wx:for="{{hotKeywords}}" 
+          wx:key="index"
+          bindtap="onHotTap"
+          data-keyword="{{item}}"
+        >
+          <text class="hot-index" wx:if="{{index < 3}}">{{index + 1}}</text>
+          {{item}}
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 搜索结果 -->
+  <block wx:else>
+    <!-- 加载中 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">搜索中...</text>
+    </view>
+
+    <!-- 搜索结果列表 -->
+    <view class="result-section" wx:elif="{{products.length > 0}}">
+      <view class="result-header">
+        <text>找到 {{products.length}} 件相关商品</text>
+      </view>
+      <view class="product-list">
+        <view 
+          class="product-item" 
+          wx:for="{{products}}" 
+          wx:key="id"
+          bindtap="onProductTap"
+          data-id="{{item.id}}"
+        >
+          <image 
+            class="product-image" 
+            src="{{item.image}}" 
+            mode="aspectFill"
+            binderror="onImageError"
+            data-index="{{index}}"
+          ></image>
+          <view class="product-info">
+            <text class="product-name ellipsis-2">{{item.name}}</text>
+            <view class="product-tags" wx:if="{{item.isHot || item.isNew}}">
+              <view class="tag tag-hot" wx:if="{{item.isHot}}">热销</view>
+              <view class="tag tag-new" wx:if="{{item.isNew}}">新品</view>
+            </view>
+            <view class="product-bottom">
+              <view class="price-box">
+                <text class="price">
+                  <text class="price-symbol">¥</text>
+                  <text class="price-value">{{item.price}}</text>
+                </text>
+                <text class="product-unit">/{{item.unit}}</text>
+              </view>
+              <text class="product-sales">已售{{item.sales || 0}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more">
+        <view class="loading-spinner" wx:if="{{loadingMore}}"></view>
+        <text class="load-more-text">{{loadingMore ? '加载中...' : (hasMore ? '上拉加载更多' : '没有更多了')}}</text>
+      </view>
+    </view>
+
+    <!-- 空结果 -->
+    <view class="empty-state" wx:else>
+      <image class="empty-icon" src="/images/empty-search.png" mode="aspectFit"></image>
+      <text class="empty-text">未找到相关商品</text>
+      <text class="empty-tip">换个关键词试试吧</text>
+    </view>
+  </block>
+</view>

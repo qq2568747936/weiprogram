@@ -1,0 +1,108 @@
+<view class="container">
+  <!-- 顶部搜索栏 -->
+  <view class="search-header" bindtap="onSearchTap">
+    <view class="search-box">
+      <text class="search-icon-text">🔍</text>
+      <text class="search-placeholder">搜索商品</text>
+    </view>
+  </view>
+
+  <view class="main-content">
+    <!-- 左侧分类栏 -->
+    <scroll-view class="category-sidebar" scroll-y enhanced show-scrollbar="{{false}}">
+      <view 
+        class="category-item {{activeCategory === item.id ? 'active' : ''}}"
+        wx:for="{{categories}}" 
+        wx:key="id"
+        bindtap="onCategoryChange"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}"
+      >
+        <view class="category-indicator" wx:if="{{activeCategory === item.id}}"></view>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 右侧商品区域 -->
+    <scroll-view 
+      class="product-content" 
+      scroll-y 
+      enhanced 
+      show-scrollbar="{{false}}"
+      bindscrolltolower="onScrollToLower"
+    >
+      <!-- 分类标题 -->
+      <view class="content-header" wx:if="{{activeCategoryName}}">
+        <text class="content-title">{{activeCategoryName}}</text>
+        <text class="content-count">共{{products.length}}件商品</text>
+      </view>
+
+      <!-- 加载中骨架屏 -->
+      <view class="skeleton-grid" wx:if="{{loading}}">
+        <view class="skeleton-card" wx:for="{{6}}" wx:key="index">
+          <view class="skeleton-image skeleton"></view>
+          <view class="skeleton-info">
+            <view class="skeleton-title skeleton"></view>
+            <view class="skeleton-price skeleton"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 商品列表 -->
+      <view class="product-grid" wx:elif="{{products.length > 0}}">
+        <view 
+          class="product-card" 
+          wx:for="{{products}}" 
+          wx:key="id"
+          bindtap="onProductTap" 
+          data-id="{{item.id}}"
+        >
+          <view class="product-image-wrapper">
+            <image 
+              class="product-image" 
+              src="{{item.image}}" 
+              mode="aspectFill"
+              binderror="onImageError"
+              data-index="{{index}}"
+            ></image>
+            <view class="product-tags">
+              <view class="tag tag-hot" wx:if="{{item.isHot}}">热销</view>
+              <view class="tag tag-new" wx:if="{{item.isNew}}">新品</view>
+            </view>
+          </view>
+          <view class="product-info">
+            <text class="product-name ellipsis-2">{{item.name}}</text>
+            <view class="product-meta" wx:if="{{item.spec}}">
+              <text class="meta-text">{{item.spec}}</text>
+            </view>
+            <view class="product-bottom">
+              <block wx:if="{{isLoggedIn}}">
+                <view class="price-box">
+                  <text class="price">
+                    <text class="price-symbol">¥</text>
+                    <text class="price-value">{{item.price}}</text>
+                  </text>
+                  <text class="price-original" wx:if="{{item.originalPrice}}">¥{{item.originalPrice}}</text>
+                </view>
+                <text class="product-unit">/{{item.unit}}</text>
+              </block>
+              <text class="login-tip" wx:else>登录查看价格</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:elif="{{!loading}}">
+        <image class="empty-icon" src="/images/empty-product.png" mode="aspectFit"></image>
+        <text class="empty-text">该分类暂无商品</text>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more" wx:if="{{products.length > 0}}">
+        <view class="loading-spinner" wx:if="{{loadingMore}}"></view>
+        <text class="load-more-text">{{loadingMore ? '加载中...' : (hasMore ? '上拉加载更多' : '没有更多了')}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

@@ -1,0 +1,149 @@
+<view class="container">
+  <!-- 骨架屏 -->
+  <block wx:if="{{loading}}">
+    <view class="skeleton-swiper skeleton"></view>
+    <view class="skeleton-info">
+      <view class="skeleton-price skeleton"></view>
+      <view class="skeleton-title skeleton"></view>
+      <view class="skeleton-tags">
+        <view class="skeleton-tag skeleton"></view>
+        <view class="skeleton-tag skeleton"></view>
+      </view>
+    </view>
+    <view class="skeleton-detail">
+      <view class="skeleton-line skeleton"></view>
+      <view class="skeleton-line skeleton"></view>
+      <view class="skeleton-line skeleton"></view>
+    </view>
+  </block>
+
+  <!-- 主内容 -->
+  <block wx:else>
+    <!-- 商品图片轮播 -->
+    <view class="swiper-section">
+      <swiper 
+        class="product-swiper" 
+        indicator-dots="{{false}}" 
+        autoplay="{{false}}" 
+        circular="{{true}}"
+        bindchange="onSwiperChange"
+      >
+        <swiper-item wx:for="{{imageList}}" wx:key="index">
+          <image 
+            class="product-image" 
+            src="{{item}}" 
+            mode="aspectFill"
+            bindtap="onPreviewImage"
+            data-url="{{item}}"
+          ></image>
+        </swiper-item>
+      </swiper>
+      <!-- 图片计数 -->
+      <view class="swiper-counter" wx:if="{{imageList.length > 1}}">
+        <text>{{currentImage + 1}}/{{imageList.length}}</text>
+      </view>
+    </view>
+
+    <!-- 商品信息 -->
+    <view class="info-section card">
+      <!-- 价格区域 -->
+      <view class="price-section" wx:if="{{isLoggedIn}}">
+        <view class="price-main">
+          <text class="price-symbol">¥</text>
+          <text class="price-value">{{product.price}}</text>
+          <text class="price-unit">/{{product.unit}}</text>
+        </view>
+        <view class="price-extra" wx:if="{{product.originalPrice}}">
+          <text class="original-price">¥{{product.originalPrice}}</text>
+          <view class="discount-tag">省¥{{product.originalPrice - product.price}}</view>
+        </view>
+      </view>
+      <view class="price-section login-tip-box" wx:else>
+        <text class="login-tip">登录后查看价格</text>
+      </view>
+
+      <!-- 标签 -->
+      <view class="product-tags" wx:if="{{product.isHot || product.isNew || product.isRecommend}}">
+        <view class="tag tag-hot" wx:if="{{product.isHot}}">热销</view>
+        <view class="tag tag-new" wx:if="{{product.isNew}}">新品</view>
+        <view class="tag tag-recommend" wx:if="{{product.isRecommend}}">推荐</view>
+      </view>
+
+      <!-- 标题 -->
+      <view class="product-title">{{product.name}}</view>
+
+      <!-- 销量库存 -->
+      <view class="product-stats">
+        <text class="stat-item">已售 {{product.sales || 0}}</text>
+        <text class="stat-divider">|</text>
+        <text class="stat-item">库存 {{product.stock}}</text>
+      </view>
+    </view>
+
+    <!-- 规格信息 -->
+    <view class="spec-section card" wx:if="{{product.origin || product.spec}}">
+      <view class="section-title">商品规格</view>
+      <view class="spec-list">
+        <view class="spec-item" wx:if="{{product.origin}}">
+          <text class="spec-label">产地</text>
+          <text class="spec-value">{{product.origin}}</text>
+        </view>
+        <view class="spec-item" wx:if="{{product.spec}}">
+          <text class="spec-label">规格</text>
+          <text class="spec-value">{{product.spec}}</text>
+        </view>
+        <view class="spec-item">
+          <text class="spec-label">单位</text>
+          <text class="spec-value">{{product.unit}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 商品详情 -->
+    <view class="detail-section card">
+      <view class="section-title">商品详情</view>
+      <view class="detail-content">
+        <text class="detail-text">{{product.description || '暂无详情'}}</text>
+      </view>
+    </view>
+
+    <!-- 店铺信息 -->
+    <view class="shop-section card" wx:if="{{shopInfo}}">
+      <view class="shop-header">
+        <image class="shop-logo" src="{{shopInfo.logo || '/images/default-shop.png'}}" mode="aspectFill"></image>
+        <view class="shop-info">
+          <text class="shop-name">{{shopInfo.name}}</text>
+          <text class="shop-desc">{{shopInfo.businessHours}}</text>
+        </view>
+        <view class="shop-contact" bindtap="onCallPhone">
+          <text class="contact-icon-text">📞</text>
+          <text>联系</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 数量选择 -->
+    <view class="quantity-section card" wx:if="{{isLoggedIn}}">
+      <view class="quantity-row">
+        <text class="quantity-label">购买数量</text>
+        <view class="quantity-control">
+          <view class="qty-btn {{quantity <= 1 ? 'disabled' : ''}}" bindtap="onQuantityMinus">-</view>
+          <text class="qty-num">{{quantity}}</text>
+          <view class="qty-btn {{quantity >= product.stock ? 'disabled' : ''}}" bindtap="onQuantityPlus">+</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="footer-placeholder"></view>
+
+    <!-- 底部操作栏 -->
+    <view class="bottom-bar">
+      <view class="bar-item text-item" bindtap="onGoHome">首页</view>
+      <button class="bar-item text-item" open-type="contact">客服</button>
+      <button class="bar-item text-item" open-type="share">分享</button>
+      <view class="bar-item btn-item btn-cart" bindtap="onAddCart">加入购物车</view>
+      <view class="bar-item btn-item btn-buy" bindtap="onBuyTap">立即购买</view>
+    </view>
+  </block>
+</view>

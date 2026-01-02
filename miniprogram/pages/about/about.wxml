@@ -1,0 +1,99 @@
+<view class="container">
+  <!-- 骨架屏 -->
+  <block wx:if="{{loading}}">
+    <view class="skeleton-header skeleton"></view>
+    <view class="skeleton-card">
+      <view class="skeleton-title skeleton"></view>
+      <view class="skeleton-line skeleton"></view>
+      <view class="skeleton-line skeleton"></view>
+    </view>
+  </block>
+
+  <!-- 主内容 -->
+  <block wx:else>
+    <!-- 头部 -->
+    <view class="header-section">
+      <view class="header-bg"></view>
+      <image 
+        class="shop-logo" 
+        src="{{shopInfo.logo || '/images/default-shop.png'}}" 
+        mode="aspectFill"
+      ></image>
+      <text class="shop-name">{{shopInfo.name || '轻养鲜贸易'}}</text>
+      <text class="shop-slogan">新鲜农副产品 · 品质保证</text>
+    </view>
+
+    <!-- 公告 -->
+    <view class="notice-section" wx:if="{{shopInfo.notice}}">
+      <view class="notice-header">
+        <text class="notice-icon-text">📢</text>
+        <text class="notice-title">店铺公告</text>
+      </view>
+      <text class="notice-content">{{shopInfo.notice}}</text>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="info-card">
+      <view class="card-title">联系方式</view>
+      
+      <view class="info-item" wx:if="{{shopInfo.phone}}" bindtap="onCallPhone">
+        <text class="info-icon-text">📞</text>
+        <view class="info-content">
+          <text class="info-label">联系电话</text>
+          <text class="info-value">{{shopInfo.phone}}</text>
+        </view>
+        <view class="info-action">拨打</view>
+      </view>
+
+      <view class="info-item" wx:if="{{shopInfo.wechat}}" bindtap="onCopyWechat">
+        <text class="info-icon-text">💬</text>
+        <view class="info-content">
+          <text class="info-label">微信号</text>
+          <text class="info-value">{{shopInfo.wechat}}</text>
+        </view>
+        <view class="info-action">复制</view>
+      </view>
+
+      <view class="info-item" wx:if="{{shopInfo.address}}" bindtap="onOpenMap">
+        <text class="info-icon-text">📍</text>
+        <view class="info-content">
+          <text class="info-label">地址</text>
+          <text class="info-value">{{shopInfo.address}}</text>
+        </view>
+        <view class="info-action">导航</view>
+      </view>
+
+      <view class="info-item" wx:if="{{shopInfo.businessHours}}">
+        <text class="info-icon-text">🕐</text>
+        <view class="info-content">
+          <text class="info-label">营业时间</text>
+          <text class="info-value">{{shopInfo.businessHours}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 店铺简介 -->
+    <view class="info-card" wx:if="{{shopInfo.description}}">
+      <view class="card-title">店铺简介</view>
+      <text class="desc-content">{{shopInfo.description}}</text>
+    </view>
+
+    <!-- 功能按钮 -->
+    <view class="action-section">
+      <button class="action-btn" open-type="contact">
+        <text class="action-icon-text">💬</text>
+        <text class="action-text">在线客服</text>
+      </button>
+      <button class="action-btn" open-type="share">
+        <text class="action-icon-text">📤</text>
+        <text class="action-text">分享好友</text>
+      </button>
+    </view>
+
+    <!-- 版权信息 -->
+    <view class="footer-section">
+      <text class="footer-text">{{shopInfo.name || '轻养鲜贸易'}}</text>
+      <text class="footer-text">© 2024 All Rights Reserved</text>
+    </view>
+  </block>
+</view>

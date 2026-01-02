@@ -1,0 +1,25 @@
+# 轻养鲜贸易小程序 Nginx 配置
+# 添加到现有网站配置中
+
+# 小程序 API 反向代理
+location /miniapp-api/ {
+    proxy_pass http://127.0.0.1:5001;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# 小程序后台管理
+location /miniapp-admin {
+    alias /www/wwwroot/qyxgyl/server/admin/;
+    try_files $uri $uri/ /miniapp-admin/index.html;
+    index index.html;
+}
+
+# 小程序图片上传目录
+location /miniapp-uploads/ {
+    alias /www/wwwroot/qyxgyl/server/uploads/;
+    expires 30d;
+    add_header Cache-Control "public, immutable";
+}

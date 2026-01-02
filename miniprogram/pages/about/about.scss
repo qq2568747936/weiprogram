@@ -1,0 +1,251 @@
+page {
+  background-color: var(--background-color);
+}
+
+.container {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+}
+
+/* 头部 */
+.header-section {
+  position: relative;
+  padding: 80rpx 40rpx 60rpx;
+  background: linear-gradient(135deg, #07c160, #10b981);
+  text-align: center;
+  overflow: hidden;
+}
+
+.header-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.shop-logo {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 32rpx;
+  background-color: #fff;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
+  margin-bottom: 24rpx;
+}
+
+.shop-name {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12rpx;
+}
+
+.shop-slogan {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 公告 */
+.notice-section {
+  margin: -30rpx 24rpx 24rpx;
+  padding: 24rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 10;
+}
+
+.notice-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.notice-icon {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 12rpx;
+}
+
+.notice-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--warning-color);
+}
+
+.notice-content {
+  font-size: 26rpx;
+  color: var(--text-color-secondary);
+  line-height: 1.6;
+}
+
+/* emoji图标样式 */
+.notice-icon-text {
+  font-size: 36rpx;
+  margin-right: 12rpx;
+}
+
+.info-icon-text {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+  width: 44rpx;
+  text-align: center;
+}
+
+.action-icon-text {
+  font-size: 48rpx;
+  margin-bottom: 12rpx;
+}
+
+/* 信息卡片 */
+.info-card {
+  margin: 0 24rpx 24rpx;
+  padding: 24rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-color);
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-icon {
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: 20rpx;
+  opacity: 0.7;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--text-color-light);
+  margin-bottom: 4rpx;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: var(--text-color);
+}
+
+.info-action {
+  padding: 12rpx 24rpx;
+  background-color: var(--primary-color-light);
+  border-radius: 24rpx;
+  font-size: 24rpx;
+  color: var(--primary-color);
+}
+
+/* 简介 */
+.desc-content {
+  font-size: 28rpx;
+  color: var(--text-color-secondary);
+  line-height: 1.8;
+}
+
+/* 功能按钮 */
+.action-section {
+  margin: 0 24rpx;
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx 0;
+  background-color: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  transition: transform 0.3s;
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.action-icon {
+  width: 56rpx;
+  height: 56rpx;
+  margin-bottom: 12rpx;
+}
+
+.action-text {
+  font-size: 26rpx;
+  color: var(--text-color-secondary);
+}
+
+/* 版权信息 */
+.footer-section {
+  margin-top: 60rpx;
+  text-align: center;
+}
+
+.footer-text {
+  display: block;
+  font-size: 24rpx;
+  color: var(--text-color-light);
+  margin-bottom: 8rpx;
+}
+
+/* 骨架屏 */
+.skeleton-header {
+  height: 400rpx;
+}
+
+.skeleton-card {
+  margin: 24rpx;
+  padding: 24rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+}
+
+.skeleton-title {
+  width: 150rpx;
+  height: 36rpx;
+  border-radius: 4rpx;
+  margin-bottom: 20rpx;
+}
+
+.skeleton-line {
+  width: 100%;
+  height: 28rpx;
+  border-radius: 4rpx;
+  margin-bottom: 16rpx;
+}
+
+.skeleton-line:last-child {
+  width: 60%;
+}

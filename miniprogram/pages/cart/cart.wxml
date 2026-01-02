@@ -1,0 +1,61 @@
+<view class="cart-page">
+  <!-- 未登录提示 -->
+  <view class="login-tip" wx:if="{{!isLogin}}">
+    <image class="login-icon" src="/images/icons/cart-empty.png" mode="aspectFit"></image>
+    <text class="login-text">登录后可查看购物车</text>
+    <button class="login-btn" bindtap="onLogin">立即登录</button>
+  </view>
+
+  <!-- 购物车列表 -->
+  <block wx:elif="{{cartList.length > 0}}">
+    <scroll-view class="cart-list" scroll-y>
+      <view class="cart-item" wx:for="{{cartList}}" wx:key="id">
+        <view class="item-checkbox" bindtap="onToggleSelect" data-id="{{item.id}}" data-selected="{{item.selected}}">
+          <view class="checkbox {{item.selected ? 'checked' : ''}}">
+            <text wx:if="{{item.selected}}">✓</text>
+          </view>
+        </view>
+        <image class="item-image" src="{{item.image}}" mode="aspectFill" bindtap="onProductTap" data-id="{{item.productId}}"></image>
+        <view class="item-info">
+          <text class="item-name">{{item.name}}</text>
+          <view class="item-price-row">
+            <text class="item-price">¥{{item.price}}</text>
+            <text class="item-unit">/{{item.unit}}</text>
+          </view>
+          <view class="item-quantity">
+            <view class="qty-btn" bindtap="onQuantityChange" data-id="{{item.id}}" data-type="minus">-</view>
+            <text class="qty-num">{{item.quantity}}</text>
+            <view class="qty-btn" bindtap="onQuantityChange" data-id="{{item.id}}" data-type="plus">+</view>
+          </view>
+        </view>
+        <view class="item-delete" bindtap="onDelete" data-id="{{item.id}}">
+          <text>删除</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部结算栏 -->
+    <view class="cart-footer">
+      <view class="select-all" bindtap="onSelectAll">
+        <view class="checkbox {{isAllSelected ? 'checked' : ''}}">
+          <text wx:if="{{isAllSelected}}">✓</text>
+        </view>
+        <text>全选</text>
+      </view>
+      <view class="total-info">
+        <text>合计：</text>
+        <text class="total-price">¥{{totalPrice}}</text>
+      </view>
+      <view class="checkout-btn {{selectedCount > 0 ? '' : 'disabled'}}" bindtap="onCheckout">
+        结算({{selectedCount}})
+      </view>
+    </view>
+  </block>
+
+  <!-- 空购物车 -->
+  <view class="empty-cart" wx:else>
+    <image class="empty-icon" src="/images/icons/cart-empty.png" mode="aspectFit"></image>
+    <text class="empty-text">购物车是空的</text>
+    <view class="go-shopping" bindtap="onGoShopping">去逛逛</view>
+  </view>
+</view>

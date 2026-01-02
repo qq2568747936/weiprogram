@@ -1,0 +1,43 @@
+<view class="order-list-page">
+  <!-- 状态筛选 -->
+  <view class="status-tabs">
+    <view class="tab {{currentStatus === '' ? 'active' : ''}}" bindtap="onTabChange" data-status="">全部</view>
+    <view class="tab {{currentStatus === '0' ? 'active' : ''}}" bindtap="onTabChange" data-status="0">待确认</view>
+    <view class="tab {{currentStatus === '1' ? 'active' : ''}}" bindtap="onTabChange" data-status="1">已确认</view>
+    <view class="tab {{currentStatus === '2' ? 'active' : ''}}" bindtap="onTabChange" data-status="2">配送中</view>
+    <view class="tab {{currentStatus === '3' ? 'active' : ''}}" bindtap="onTabChange" data-status="3">已完成</view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-list" wx:if="{{orderList.length > 0}}">
+    <view class="order-item" wx:for="{{orderList}}" wx:key="id" bindtap="onOrderTap" data-id="{{item.id}}">
+      <view class="order-header">
+        <text class="order-time">{{item.createdAtFormatted}}</text>
+        <text class="order-status status-{{item.status}}">{{statusMap[item.status]}}</text>
+      </view>
+      <view class="order-goods">
+        <view class="goods-item" wx:for="{{item.items}}" wx:for-item="goods" wx:key="id">
+          <image class="goods-image" src="{{goods.productImage}}" mode="aspectFill"></image>
+          <view class="goods-info">
+            <text class="goods-name">{{goods.productName}}</text>
+            <view class="goods-price-row">
+              <text class="goods-price">¥{{goods.price}}</text>
+              <text class="goods-quantity">x{{goods.quantity}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="order-footer">
+        <text class="order-total">共{{item.items.length}}件商品，合计：<text class="total-price">¥{{item.totalAmount}}</text></text>
+        <view class="order-actions">
+          <view class="action-btn" wx:if="{{item.status === 0}}" catchtap="onCancelOrder" data-id="{{item.id}}">取消订单</view>
+          <view class="action-btn primary" wx:if="{{item.status === 2}}" catchtap="onConfirmReceive" data-id="{{item.id}}">确认收货</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text class="empty-text">暂无订单</text>
+  </view>
+</view>
