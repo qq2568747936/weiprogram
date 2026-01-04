@@ -2,21 +2,7 @@ const express = require('express')
 const router = express.Router()
 const db = require('../config/database')
 const { authMiddleware } = require('../middleware/auth')
-
-// 字段转换：下划线转驼峰
-function toCamelCase(obj) {
-  if (Array.isArray(obj)) {
-    return obj.map(item => toCamelCase(item))
-  }
-  if (obj !== null && typeof obj === 'object') {
-    return Object.keys(obj).reduce((result, key) => {
-      const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())
-      result[camelKey] = toCamelCase(obj[key])
-      return result
-    }, {})
-  }
-  return obj
-}
+const { toCamelCase, normalizeProductImages } = require('../utils/helpers')
 
 // 获取所有分类
 router.get('/', async (req, res) => {
@@ -43,14 +29,13 @@ router.get('/', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows)
+      data: normalizeProductImages(toCamelCase(rows))
     })
   } catch (error) {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '获取分类失败',
-      error: error.message
+      message: '获取分类失败'
     })
   }
 })
@@ -74,14 +59,13 @@ router.get('/:id', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows[0])
+      data: normalizeProductImages(toCamelCase(rows[0]))
     })
   } catch (error) {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '获取分类失败',
-      error: error.message
+      message: '获取分类失败'
     })
   }
 })
@@ -105,8 +89,7 @@ router.post('/', authMiddleware, async (req, res) => {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '创建分类失败',
-      error: error.message
+      message: '创建分类失败'
     })
   }
 })
@@ -130,8 +113,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '更新分类失败',
-      error: error.message
+      message: '更新分类失败'
     })
   }
 })
@@ -151,8 +133,7 @@ router.delete('/:id', authMiddleware, async (req, res) => {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '删除分类失败',
-      error: error.message
+      message: '删除分类失败'
     })
   }
 })

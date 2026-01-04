@@ -3,18 +3,47 @@ import { get, post } from './utils/request'
 import { apiPath } from './config'
 import { UserInfo, ApiResponse } from './types/index'
 
+// 登录状态变化回调
+type LoginCallback = (isLogin: boolean) => void
+
 App({
   globalData: {
     isLogin: false,
     userInfo: null as UserInfo | null,
-    token: ''
+    token: '',
+    loginChecked: false // 标记登录状态是否已检查完成
   },
 
+  // 登录状态变化回调列表
+  _loginCallbacks: [] as LoginCallback[],
+
   onLaunch() {
-    // 检查本地存储的登录状态
+    // 先从本地存储恢复登录状态（快速显示）
+    const token = wx.getStorageSync('token')
+    if (token) {
+      this.globalData.token = token
+      this.globalData.isLogin = true // 先假设已登录，后续验证
+    }
+    // 异步验证登录状态
     this.checkLoginStatus()
     // 检查更新
     this.checkUpdate()
+  },
+
+  // 注册登录状态变化回调
+  onLoginStateChange(callback: LoginCallback) {
+    if (this.globalData.loginChecked) {
+      // 已经检查完成，直接调用
+      callback(this.globalData.isLogin)
+    } else {
+      this._loginCallbacks.push(callback)
+    }
+  },
+
+  // 通知所有回调
+  _notifyLoginCallbacks() {
+    this._loginCallbacks.forEach(cb => cb(this.globalData.isLogin))
+    this._loginCallbacks = []
   },
 
   // 检查登录状态
@@ -23,6 +52,8 @@ App({
     if (!token) {
       this.globalData.isLogin = false
       this.globalData.userInfo = null
+      this.globalData.loginChecked = true
+      this._notifyLoginCallbacks()
       return
     }
 
@@ -40,8 +71,10 @@ App({
       }
     } catch (error) {
       console.error('检查登录状态失败:', error)
-      this.clearLoginState()
+      // 网络错误时保持本地状态，不清除
     }
+    this.globalData.loginChecked = true
+    this._notifyLoginCallbacks()
   },
 
   // 微信登录

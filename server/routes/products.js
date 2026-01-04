@@ -2,7 +2,7 @@ const express = require('express')
 const router = express.Router()
 const db = require('../config/database')
 const { authMiddleware } = require('../middleware/auth')
-const { toCamelCase, escapeLikePattern, getPagination } = require('../utils/helpers')
+const { toCamelCase, escapeLikePattern, getPagination, normalizeProductImages } = require('../utils/helpers')
 
 // 获取所有商品（支持分页、筛选和搜索）
 router.get('/', async (req, res) => {
@@ -73,7 +73,7 @@ router.get('/', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows),
+      data: normalizeProductImages(toCamelCase(rows)),
       pagination: {
         page,
         limit,
@@ -116,7 +116,7 @@ router.get('/category/:categoryId', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows),
+      data: normalizeProductImages(toCamelCase(rows)),
       pagination: {
         page,
         limit,
@@ -153,22 +153,22 @@ router.get('/:id', async (req, res) => {
       })
     }
     
-    // 处理图片数组
+    // 处理图片 - image 是主图，images 是细节图（分开存储）
     const product = rows[0]
     if (product.images) {
       try {
         product.images = JSON.parse(product.images)
       } catch (e) {
-        product.images = [product.image]
+        product.images = []
       }
     } else {
-      product.images = [product.image]
+      product.images = []
     }
     
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(product)
+      data: normalizeProductImages(toCamelCase(product))
     })
   } catch (error) {
     console.error(error)
@@ -290,7 +290,7 @@ router.get('/recommend/list', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows)
+      data: normalizeProductImages(toCamelCase(rows))
     })
   } catch (error) {
     console.error(error)
@@ -319,7 +319,7 @@ router.get('/hot/list', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows)
+      data: normalizeProductImages(toCamelCase(rows))
     })
   } catch (error) {
     console.error(error)
@@ -348,14 +348,13 @@ router.get('/new/list', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows)
+      data: normalizeProductImages(toCamelCase(rows))
     })
   } catch (error) {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '获取新品失败',
-      error: error.message
+      message: '获取新品失败'
     })
   }
 })

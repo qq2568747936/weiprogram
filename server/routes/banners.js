@@ -2,20 +2,21 @@ const express = require('express')
 const router = express.Router()
 const db = require('../config/database')
 const { authMiddleware } = require('../middleware/auth')
+const { toCamelCase, normalizeProductImages, normalizeImageUrl } = require('../utils/helpers')
 
-// 字段转换：下划线转驼峰
-function toCamelCase(obj) {
-  if (Array.isArray(obj)) {
-    return obj.map(item => toCamelCase(item))
+// 处理轮播图图片
+function normalizeBannerImages(data) {
+  if (Array.isArray(data)) {
+    return data.map(item => normalizeBannerImages(item))
   }
-  if (obj !== null && typeof obj === 'object') {
-    return Object.keys(obj).reduce((result, key) => {
-      const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())
-      result[camelKey] = toCamelCase(obj[key])
-      return result
-    }, {})
+  if (data && typeof data === 'object') {
+    const result = { ...data }
+    if (result.image) {
+      result.image = normalizeImageUrl(result.image)
+    }
+    return result
   }
-  return obj
+  return data
 }
 
 // 获取所有轮播图
@@ -43,14 +44,13 @@ router.get('/', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows)
+      data: normalizeBannerImages(toCamelCase(rows))
     })
   } catch (error) {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '获取轮播图失败',
-      error: error.message
+      message: '获取轮播图失败'
     })
   }
 })
@@ -74,14 +74,13 @@ router.get('/:id', async (req, res) => {
     res.json({
       code: 200,
       message: 'success',
-      data: toCamelCase(rows[0])
+      data: normalizeBannerImages(toCamelCase(rows[0]))
     })
   } catch (error) {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '获取轮播图失败',
-      error: error.message
+      message: '获取轮播图失败'
     })
   }
 })
@@ -105,8 +104,7 @@ router.post('/', authMiddleware, async (req, res) => {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '创建轮播图失败',
-      error: error.message
+      message: '创建轮播图失败'
     })
   }
 })
@@ -130,8 +128,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '更新轮播图失败',
-      error: error.message
+      message: '更新轮播图失败'
     })
   }
 })
@@ -151,8 +148,7 @@ router.delete('/:id', authMiddleware, async (req, res) => {
     console.error(error)
     res.status(500).json({
       code: 500,
-      message: '删除轮播图失败',
-      error: error.message
+      message: '删除轮播图失败'
     })
   }
 })

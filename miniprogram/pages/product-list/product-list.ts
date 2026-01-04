@@ -53,6 +53,12 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
       title: this.data.title
     })
 
+    // 监听登录状态变化
+    const app = getApp<IAppOption>()
+    app.onLoginStateChange((isLogin: boolean) => {
+      this.setData({ isLoggedIn: isLogin })
+    })
+
     this.loadProducts(true)
   },
 
@@ -94,7 +100,11 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
 
       const res = await get<PaginatedResponse<Product[]>>(url)
       
-      const newProducts = res.data || []
+      const newProducts = (res.data || []).map(product => ({
+        ...product,
+        // 确保图片URL存在
+        image: product.image || config.defaultImage
+      }))
       const { pagination } = res
 
       // 排序处理

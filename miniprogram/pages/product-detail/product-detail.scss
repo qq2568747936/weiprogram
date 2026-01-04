@@ -224,12 +224,30 @@ page {
 /* 商品详情 */
 .detail-content {
   line-height: 1.8;
+  margin-bottom: 20rpx;
 }
 
 .detail-text {
   font-size: 28rpx;
   color: var(--text-color-secondary);
   white-space: pre-wrap;
+}
+
+.detail-text.empty {
+  color: var(--text-color-light);
+}
+
+/* 细节图展示 */
+.detail-images {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.detail-image {
+  width: 100%;
+  display: block;
+  border-radius: 8rpx;
 }
 
 /* 店铺信息 */

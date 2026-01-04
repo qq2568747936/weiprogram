@@ -316,6 +316,156 @@ function resetCategoryForm() {
 }
 
 // ===== 商品管理 =====
+
+// 存储当前商品的细节图列表
+let currentDetailImages = [];
+
+// 预览主图（输入URL时）
+function previewMainImage(url) {
+    const preview = document.getElementById('main-image-preview');
+    if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+        preview.innerHTML = `<img src="${escapeHtml(url)}" alt="主图" onerror="this.style.display='none'">`;
+    } else {
+        preview.innerHTML = '';
+    }
+}
+
+// 上传主图
+async function uploadMainImage(input) {
+    if (!input.files || !input.files[0]) return;
+    
+    const file = input.files[0];
+    if (file.size > 5 * 1024 * 1024) {
+        showAlert('图片大小不能超过5MB', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    try {
+        const token = getToken();
+        const response = await fetch(API_BASE + '/upload/image', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            },
+            body: formData
+        });
+        
+        const data = await response.json();
+        if (data.code === 200 && data.data && data.data.url) {
+            document.getElementById('product-image').value = data.data.url;
+            document.getElementById('main-image-preview').innerHTML = 
+                `<img src="${escapeHtml(data.data.url)}" alt="主图">`;
+            showAlert('主图上传成功');
+        } else {
+            showAlert(data.message || '上传失败', 'error');
+        }
+    } catch (error) {
+        showAlert('上传失败：' + error.message, 'error');
+    }
+    
+    input.value = '';
+}
+
+// 上传细节图
+async function uploadDetailImages(input) {
+    if (!input.files || input.files.length === 0) return;
+    
+    const files = Array.from(input.files);
+    const remainingSlots = 10 - currentDetailImages.length;
+    
+    if (files.length > remainingSlots) {
+        showAlert(`最多还能上传${remainingSlots}张图片`, 'error');
+        return;
+    }
+    
+    for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert(`图片 ${file.name} 超过5MB，已跳过`, 'error');
+            continue;
+        }
+        
+        const formData = new FormData();
+        formData.append('image', file);
+        
+        try {
+            const token = getToken();
+            const response = await fetch(API_BASE + '/upload/image', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            if (data.code === 200 && data.data && data.data.url) {
+                currentDetailImages.push(data.data.url);
+            } else {
+                showAlert(data.message || '上传失败', 'error');
+            }
+        } catch (error) {
+            showAlert('上传失败：' + error.message, 'error');
+        }
+    }
+    
+    updateDetailImagesPreview();
+    showAlert('细节图上传完成');
+    input.value = '';
+}
+
+// 更新细节图预览
+function updateDetailImagesPreview() {
+    const container = document.getElementById('detail-images-preview');
+    container.innerHTML = currentDetailImages.map((url, index) => `
+        <div class="upload-preview-item">
+            <img src="${escapeHtml(url)}" alt="细节图${index + 1}">
+            <button type="button" class="remove-btn" onclick="removeDetailImage(${index})">×</button>
+        </div>
+    `).join('');
+    
+    document.getElementById('product-images').value = JSON.stringify(currentDetailImages);
+}
+
+// 删除细节图
+function removeDetailImage(index) {
+    currentDetailImages.splice(index, 1);
+    updateDetailImagesPreview();
+}
+
+// 通过URL添加细节图
+function addDetailImageByUrl() {
+    const input = document.getElementById('detail-image-url');
+    const url = input.value.trim();
+    
+    if (!url) {
+        showAlert('请输入图片URL', 'error');
+        return;
+    }
+    
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        showAlert('请输入有效的图片URL', 'error');
+        return;
+    }
+    
+    if (currentDetailImages.length >= 10) {
+        showAlert('最多只能添加10张细节图', 'error');
+        return;
+    }
+    
+    if (currentDetailImages.includes(url)) {
+        showAlert('该图片已添加', 'error');
+        return;
+    }
+    
+    currentDetailImages.push(url);
+    updateDetailImagesPreview();
+    input.value = '';
+    showAlert('细节图添加成功');
+}
+
 async function loadProducts() {
     const container = document.getElementById('products-list');
     container.innerHTML = '<div class="loading">加载中...</div>';
@@ -393,11 +543,18 @@ async function loadCategoriesForSelect() {
 async function saveProduct(event) {
     event.preventDefault();
     
+    const mainImage = document.getElementById('product-image').value;
+    if (!mainImage) {
+        showAlert('请上传商品主图', 'error');
+        return;
+    }
+    
     const id = document.getElementById('product-id').value;
     const data = {
         categoryId: parseInt(document.getElementById('product-category').value),
         name: document.getElementById('product-name').value,
-        image: document.getElementById('product-image').value,
+        image: mainImage,
+        images: currentDetailImages.length > 0 ? currentDetailImages : null,
         price: parseFloat(document.getElementById('product-price').value),
         originalPrice: document.getElementById('product-original-price').value ? parseFloat(document.getElementById('product-original-price').value) : null,
         unit: document.getElementById('product-unit').value,
@@ -458,6 +615,16 @@ async function editProduct(id) {
         document.getElementById('product-hot').checked = product.isHot === 1;
         document.getElementById('product-new').checked = product.isNew === 1;
         
+        // 显示主图预览
+        if (product.image) {
+            document.getElementById('main-image-preview').innerHTML = 
+                `<img src="${escapeHtml(product.image)}" alt="主图" onerror="this.style.display='none'">`;
+        }
+        
+        // 加载细节图
+        currentDetailImages = product.images || [];
+        updateDetailImagesPreview();
+        
         document.getElementById('product-form').scrollIntoView({ behavior: 'smooth' });
     } catch (error) {
         // 错误已在request中处理
@@ -481,7 +648,12 @@ async function deleteProduct(id) {
 function resetProductForm() {
     document.getElementById('product-form').reset();
     document.getElementById('product-id').value = '';
+    document.getElementById('product-image').value = '';
     document.getElementById('product-status').checked = true;
+    document.getElementById('main-image-preview').innerHTML = '';
+    document.getElementById('detail-image-url').value = '';
+    currentDetailImages = [];
+    updateDetailImagesPreview();
 }
 
 // ===== 轮播图管理 =====

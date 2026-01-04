@@ -67,10 +67,8 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
         return
       }
 
-      // 处理图片数组
-      const imageList = (product.images && product.images.length > 0) 
-        ? product.images 
-        : [product.image]
+      // 处理图片数组 - imageList 只放主图用于顶部轮播，images 是细节图在详情区展示
+      const imageList = product.image ? [product.image] : []
       
       this.setData({
         product,
@@ -107,6 +105,19 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
     wx.previewImage({
       current: url,
       urls: this.data.imageList
+    })
+  },
+
+  // 预览细节图
+  onPreviewDetailImage(e: any) {
+    const { index } = e.currentTarget.dataset
+    const product = this.data.product
+    if (!product || !product.images || product.images.length === 0) return
+    
+    // images 数组现在只包含细节图，直接使用 index
+    wx.previewImage({
+      current: product.images[index],
+      urls: product.images
     })
   },
 

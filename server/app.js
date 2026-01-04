@@ -73,6 +73,7 @@ router.use('/user', userRouter)
 router.use('/address', require('./routes/address'))
 router.use('/cart', require('./routes/cart'))
 router.use('/orders', require('./routes/orders'))
+router.use('/upload', require('./routes/upload'))
 
 app.use('/miniapp-api', router)
 

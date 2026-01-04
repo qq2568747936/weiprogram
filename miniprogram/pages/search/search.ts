@@ -102,7 +102,11 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
         `${apiPath.searchProducts}?keyword=${encodeURIComponent(this.data.keyword)}&page=${this.data.page}&limit=10`
       )
       
-      const newProducts = res.data || []
+      const newProducts = (res.data || []).map(product => ({
+        ...product,
+        // 确保图片URL存在，iOS上空字符串可能导致问题
+        image: product.image || config.defaultImage
+      }))
       const { pagination } = res
 
       this.setData({

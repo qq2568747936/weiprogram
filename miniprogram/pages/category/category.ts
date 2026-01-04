@@ -30,6 +30,11 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
 
   onLoad() {
     this.loadCategories()
+    // 监听登录状态变化
+    const app = getApp<IAppOption>()
+    app.onLoginStateChange((isLogin: boolean) => {
+      this.setData({ isLoggedIn: isLogin })
+    })
   },
 
   onShow() {

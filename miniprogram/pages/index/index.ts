@@ -30,10 +30,15 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
 
   onLoad() {
     this.loadData()
+    // 监听登录状态变化
+    const app = getApp<IAppOption>()
+    app.onLoginStateChange((isLogin: boolean) => {
+      this.setData({ isLoggedIn: isLogin })
+    })
   },
 
   onShow() {
-    // 检查登录状态
+    // 每次显示时同步登录状态
     const app = getApp<IAppOption>()
     this.setData({ isLoggedIn: app.globalData.isLogin })
   },
