@@ -320,62 +320,78 @@ page {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 100rpx;
   background: #fff;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  padding: 10rpx 20rpx;
-  padding-bottom: calc(10rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(10rpx + env(safe-area-inset-bottom));
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.08);
   z-index: 1000;
   box-sizing: border-box;
 }
 
-/* 通用项 */
-.bar-item {
+.bar-left {
   display: flex;
   align-items: center;
+  width: 240rpx;
+  flex-shrink: 0;
+}
+
+.bar-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  height: 72rpx;
-  line-height: 72rpx;
-  font-size: 26rpx;
+  width: 80rpx;
+  background: transparent;
   border: none;
   padding: 0;
   margin: 0;
-  background: transparent;
-  white-space: nowrap;
+  line-height: 1;
 }
 
-.bar-item::after {
+.bar-icon-item::after {
   display: none;
 }
 
-/* 文字项（首页、客服、分享） */
-.text-item {
-  width: 70rpx;
+.bar-icon-item .icon-text {
+  font-size: 36rpx;
+  line-height: 1.2;
+}
+
+.bar-icon-item .icon-label {
+  font-size: 18rpx;
   color: #666;
+  margin-top: 4rpx;
+  white-space: nowrap;
 }
 
-/* 按钮项 */
-.btn-item {
-  min-width: 160rpx;
-  padding: 0 20rpx;
-  margin-left: 16rpx;
-  border-radius: 36rpx;
-  color: #fff;
+.bar-right {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.bar-btn {
+  height: 68rpx;
+  line-height: 68rpx;
+  padding: 0 28rpx;
+  font-size: 26rpx;
   font-weight: 500;
+  color: #fff;
+  border-radius: 34rpx;
+  margin-left: 12rpx;
+  white-space: nowrap;
 }
 
-/* 加入购物车按钮 */
 .btn-cart {
-  background: #ff9500;
+  background: linear-gradient(135deg, #ffa940, #ff7a00);
 }
 
-/* 立即购买按钮 */
 .btn-buy {
-  background: #07c160;
+  background: linear-gradient(135deg, #52c41a, #07c160);
 }
 
 /* 登录提示 */

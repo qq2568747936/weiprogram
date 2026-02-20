@@ -94,6 +94,31 @@ export interface UserInfo {
   nickname: string
   avatar: string
   phone: string
+  phoneVerified: number  // 0-未验证 1-已验证
+  points: number  // 用户积分
+}
+
+// 积分信息
+export interface PointsInfo {
+  points: number
+  canDeductAmount: number
+  pointsPerYuan: number
+  pointsToYuan: number
+  rule: string
+}
+
+// 积分明细
+export interface PointsLog {
+  id: number
+  userId: number
+  points: number
+  type: number  // 1-订单奖励 2-积分抵扣 3-系统调整 4-退款返还
+  typeName: string
+  orderId?: number
+  orderNo?: string
+  balance: number
+  remark: string
+  createdAt: string
 }
 
 // 收货地址
@@ -142,9 +167,17 @@ export interface Order {
   id: number
   orderNo: string
   userId: number
+  goodsAmount: number
+  shippingFee: number
   totalAmount: number
   status: number // 0-待确认 1-已确认 2-配送中 3-已完成 4-已取消
+  payStatus: number // 0-未支付 1-已支付
+  payTime?: string
+  transactionId?: string
   remark: string
+  pointsUsed: number  // 使用的积分
+  pointsDiscount: number  // 积分抵扣金额
+  pointsEarned: number  // 获得的积分
   receiverName: string
   receiverPhone: string
   receiverAddress: string

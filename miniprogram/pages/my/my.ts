@@ -1,6 +1,6 @@
-import { get, put } from '../../utils/request'
+import { get, put, post } from '../../utils/request'
 import { apiPath } from '../../config'
-import { UserInfo, Order, ApiResponse } from '../../types/index'
+import { UserInfo, Order, ApiResponse, PointsInfo } from '../../types/index'
 
 interface OrderCounts {
   pending: number
@@ -11,6 +11,9 @@ interface OrderCounts {
 interface PageData {
   isLogin: boolean
   userInfo: UserInfo | null
+  phoneDisplay: string
+  pointsCanDeduct: string
+  eggsCount: number
   orderCounts: OrderCounts
   showEditModal: boolean
   editNickname: string
@@ -18,10 +21,19 @@ interface PageData {
 
 const app = getApp<IAppOption>()
 
+// 手机号脱敏显示
+function maskPhone(phone: string): string {
+  if (!phone || phone.length < 7) return phone
+  return phone.substring(0, 3) + '****' + phone.substring(phone.length - 4)
+}
+
 Page<PageData, WechatMiniprogram.Page.CustomOption>({
   data: {
     isLogin: false,
     userInfo: null,
+    phoneDisplay: '',
+    pointsCanDeduct: '0.00',
+    eggsCount: 0,
     orderCounts: {
       pending: 0,
       confirmed: 0,
@@ -32,14 +44,60 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
   },
 
   onShow() {
+    const userInfo = app.globalData.userInfo
     this.setData({
       isLogin: app.globalData.isLogin,
-      userInfo: app.globalData.userInfo
+      userInfo: userInfo,
+      phoneDisplay: userInfo?.phone ? maskPhone(userInfo.phone) : ''
     })
     
     if (app.globalData.isLogin) {
       this.loadOrderCounts()
+      this.loadPointsInfo()
+      this.loadEggsInfo()
     }
+  },
+
+  // 加载鸡蛋信息
+  async loadEggsInfo() {
+    try {
+      const res = await get<ApiResponse<{ eggs: number }>>(apiPath.eggsInfo)
+      if (res.code === 200 && res.data) {
+        this.setData({ eggsCount: res.data.eggs })
+      }
+    } catch (error) {
+      console.error('加载鸡蛋信息失败:', error)
+    }
+  },
+
+  // 查看鸡蛋奖励
+  onViewEggs() {
+    if (!app.checkLogin()) return
+    wx.navigateTo({ url: '/pages/eggs/eggs' })
+  },
+
+  // 加载积分信息
+  async loadPointsInfo() {
+    try {
+      const res = await get<ApiResponse<PointsInfo>>(apiPath.pointsInfo)
+      if (res.code === 200 && res.data) {
+        // 更新用户积分
+        const userInfo = { ...this.data.userInfo!, points: res.data.points }
+        this.setData({ 
+          userInfo,
+          pointsCanDeduct: res.data.canDeductAmount.toFixed(2)
+        })
+        app.globalData.userInfo = userInfo
+      }
+    } catch (error) {
+      console.error('加载积分信息失败:', error)
+    }
+  },
+
+  // 查看积分明细
+  onViewPoints() {
+    if (!app.checkLogin()) return
+    wx.navigateTo({ url: '/pages/points/points' })
   },
 
   // 加载订单数量
@@ -67,15 +125,152 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
     wx.hideLoading()
     
     if (success) {
+      const userInfo = app.globalData.userInfo
       this.setData({
         isLogin: true,
-        userInfo: app.globalData.userInfo
+        userInfo: userInfo,
+        phoneDisplay: userInfo?.phone ? maskPhone(userInfo.phone) : ''
       })
       this.loadOrderCounts()
       wx.showToast({ title: '登录成功', icon: 'success' })
     } else {
       wx.showToast({ title: '登录失败', icon: 'none' })
     }
+  },
+
+  // 获取手机号（微信授权）
+  async onGetPhoneNumber(e: any) {
+    // 用户拒绝授权
+    if (e.detail.errMsg !== 'getPhoneNumber:ok') {
+      console.log('用户拒绝授权手机号')
+      return
+    }
+
+    const { code } = e.detail
+
+    // 新版API：使用 code 获取手机号
+    if (code) {
+      wx.showLoading({ title: '绑定中...' })
+      try {
+        const res = await post<ApiResponse<{ phone: string }>>(
+          '/user/bindPhoneByCode',
+          { code }
+        )
+        wx.hideLoading()
+
+        if (res.code === 200 && res.data) {
+          const phone = res.data.phone
+          const userInfo = { 
+            ...this.data.userInfo!, 
+            phone, 
+            phoneVerified: 1 
+          }
+          this.setData({ 
+            userInfo,
+            phoneDisplay: maskPhone(phone)
+          })
+          app.globalData.userInfo = userInfo
+          wx.showToast({ title: '绑定成功', icon: 'success' })
+        } else {
+          wx.showToast({ title: res.message || '绑定失败', icon: 'none' })
+        }
+      } catch (error: any) {
+        wx.hideLoading()
+        console.error('绑定手机号失败:', error)
+        wx.showToast({ title: error.message || '绑定失败', icon: 'none' })
+      }
+      return
+    }
+
+    // 旧版API：使用加密数据（兼容）
+    const { encryptedData, iv } = e.detail
+    if (encryptedData && iv) {
+      wx.showLoading({ title: '绑定中...' })
+      try {
+        const res = await post<ApiResponse<{ phone: string }>>(
+          '/user/bindPhone',
+          { encryptedData, iv }
+        )
+        wx.hideLoading()
+
+        if (res.code === 200 && res.data) {
+          const phone = res.data.phone
+          const userInfo = { 
+            ...this.data.userInfo!, 
+            phone, 
+            phoneVerified: 1 
+          }
+          this.setData({ 
+            userInfo,
+            phoneDisplay: maskPhone(phone)
+          })
+          app.globalData.userInfo = userInfo
+          wx.showToast({ title: '绑定成功', icon: 'success' })
+        } else {
+          wx.showToast({ title: res.message || '绑定失败', icon: 'none' })
+        }
+      } catch (error: any) {
+        wx.hideLoading()
+        console.error('绑定手机号失败:', error)
+        wx.showToast({ title: error.message || '绑定失败', icon: 'none' })
+      }
+    }
+  },
+
+  // 手机号管理
+  onPhoneManage() {
+    wx.showActionSheet({
+      itemList: ['更换手机号', '解绑手机号'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          // 更换手机号 - 需要重新授权
+          wx.showModal({
+            title: '更换手机号',
+            content: '请点击"绑定手机号"按钮重新授权新的手机号',
+            showCancel: false
+          })
+        } else if (res.tapIndex === 1) {
+          // 解绑手机号
+          this.unbindPhone()
+        }
+      }
+    })
+  },
+
+  // 解绑手机号
+  async unbindPhone() {
+    wx.showModal({
+      title: '确认解绑',
+      content: '解绑后将无法接收订单通知，确定要解绑吗？',
+      success: async (res) => {
+        if (res.confirm) {
+          wx.showLoading({ title: '解绑中...' })
+          try {
+            const result = await post<ApiResponse<null>>('/user/unbindPhone', {})
+            wx.hideLoading()
+
+            if (result.code === 200) {
+              const userInfo = { 
+                ...this.data.userInfo!, 
+                phone: '', 
+                phoneVerified: 0 
+              }
+              this.setData({ 
+                userInfo,
+                phoneDisplay: ''
+              })
+              app.globalData.userInfo = userInfo
+              wx.showToast({ title: '解绑成功', icon: 'success' })
+            } else {
+              wx.showToast({ title: result.message || '解绑失败', icon: 'none' })
+            }
+          } catch (error) {
+            wx.hideLoading()
+            wx.showToast({ title: '解绑失败', icon: 'none' })
+          }
+        }
+      }
+    })
   },
 
   // 编辑资料

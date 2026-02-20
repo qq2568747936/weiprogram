@@ -60,7 +60,7 @@
           <view class="product-image-wrapper">
             <image 
               class="product-image" 
-              src="{{item.image}}" 
+              src="{{item.image || '/images/placeholder.svg'}}" 
               mode="aspectFill"
               binderror="onImageError"
               data-index="{{index}}"

@@ -195,3 +195,40 @@
   padding-top: 200rpx;
   color: #999;
 }
+
+.share-egg-section {
+  background: linear-gradient(135deg, #fff8e6, #fff3d0);
+  margin: 20rpx;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .share-egg-tip {
+    display: flex;
+    align-items: center;
+    flex: 1;
+
+    .egg-icon {
+      font-size: 40rpx;
+      margin-right: 12rpx;
+    }
+
+    .tip-text {
+      font-size: 24rpx;
+      color: #8b6914;
+      flex: 1;
+    }
+  }
+
+  .share-egg-btn {
+    background: linear-gradient(135deg, #ff9500, #ff6b00);
+    color: #fff;
+    font-size: 26rpx;
+    padding: 14rpx 28rpx;
+    border-radius: 30rpx;
+    border: none;
+    line-height: 1.4;
+  }
+}

@@ -20,7 +20,10 @@
     "pages/address/edit/edit",
     "pages/order/list/list",
     "pages/order/detail/detail",
-    "pages/order/confirm/confirm"
+    "pages/order/confirm/confirm",
+    "pages/points/points",
+    "pages/eggs/eggs",
+    "pages/share-landing/share-landing"
   ],
   "window": {
     "navigationBarTextStyle": "white",

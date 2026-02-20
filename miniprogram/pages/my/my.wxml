@@ -12,6 +12,13 @@
           <text class="nickname">{{userInfo.nickname || '未设置昵称'}}</text>
           <text class="nickname-edit" wx:if="{{!userInfo.nickname}}">👈 点击设置</text>
         </view>
+        <!-- 手机号显示 -->
+        <view class="phone-row">
+          <text class="phone-text" wx:if="{{userInfo.phoneVerified}}">📱 {{phoneDisplay}}</text>
+          <button class="bind-phone-btn" wx:else open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber">
+            <text class="bind-phone-text">📱 绑定手机号</text>
+          </button>
+        </view>
         <text class="user-id">ID: {{userInfo.id}}</text>
       </view>
       <view class="edit-btn" bindtap="onEditProfile">编辑资料</view>
@@ -23,6 +30,31 @@
         <text class="login-tip">登录后享受更多服务</text>
       </view>
     </block>
+  </view>
+
+  <!-- 积分区域 -->
+  <view class="points-section" wx:if="{{isLogin}}" bindtap="onViewPoints">
+    <view class="points-info">
+      <text class="points-value">{{userInfo.points || 0}}</text>
+      <text class="points-label">我的积分</text>
+    </view>
+    <view class="points-action">
+      <text class="points-tip">可抵扣¥{{pointsCanDeduct}}</text>
+      <text class="points-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 鸡蛋奖励区域 -->
+  <view class="eggs-section" wx:if="{{isLogin}}" bindtap="onViewEggs">
+    <view class="eggs-icon">🥚</view>
+    <view class="eggs-info">
+      <text class="eggs-value">{{eggsCount || 0}}</text>
+      <text class="eggs-label">我的鸡蛋</text>
+    </view>
+    <view class="eggs-tip">
+      <text>分享商品赚鸡蛋，集满30个免费发货</text>
+    </view>
+    <text class="eggs-arrow">></text>
   </view>
 
   <!-- 订单区域 -->
@@ -59,6 +91,13 @@
 
   <!-- 功能菜单 -->
   <view class="menu-section">
+    <!-- 手机号管理（已登录且已绑定时显示） -->
+    <view class="menu-item" wx:if="{{isLogin && userInfo.phoneVerified}}" bindtap="onPhoneManage">
+      <text class="menu-icon">📱</text>
+      <text class="menu-text">手机号管理</text>
+      <text class="menu-value">{{phoneDisplay}}</text>
+      <text class="menu-arrow">></text>
+    </view>
     <view class="menu-item" bindtap="onMenuTap" data-type="address">
       <text class="menu-icon">📍</text>
       <text class="menu-text">收货地址</text>

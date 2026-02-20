@@ -2,7 +2,7 @@ const express = require('express')
 const router = express.Router()
 const db = require('../config/database')
 const { authMiddleware } = require('../middleware/auth')
-const { toCamelCase, escapeLikePattern, getPagination, normalizeProductImages } = require('../utils/helpers')
+const { toCamelCase, getPagination, normalizeProductImages } = require('../utils/helpers')
 
 // 获取所有商品（支持分页、筛选和搜索）
 router.get('/', async (req, res) => {
@@ -26,9 +26,8 @@ router.get('/', async (req, res) => {
     }
     
     if (keyword) {
-      const escapedKeyword = escapeLikePattern(keyword)
-      sql += ' AND (p.name LIKE ? OR p.description LIKE ?) ESCAPE \'\\\''
-      params.push(`%${escapedKeyword}%`, `%${escapedKeyword}%`)
+      sql += ' AND (p.name LIKE ? OR p.description LIKE ?)'
+      params.push(`%${keyword}%`, `%${keyword}%`)
     }
     
     // status 参数处理：空字符串表示查询所有，有值则按状态筛选，无参数默认只查上架的
@@ -55,9 +54,8 @@ router.get('/', async (req, res) => {
       countParams.push(parseInt(categoryId))
     }
     if (keyword) {
-      const escapedKeyword = escapeLikePattern(keyword)
-      countSql += ' AND (p.name LIKE ? OR p.description LIKE ?) ESCAPE \'\\\''
-      countParams.push(`%${escapedKeyword}%`, `%${escapedKeyword}%`)
+      countSql += ' AND (p.name LIKE ? OR p.description LIKE ?)'
+      countParams.push(`%${keyword}%`, `%${keyword}%`)
     }
     // status 参数处理：空字符串表示查询所有
     if (status === '') {

@@ -167,6 +167,86 @@
   }
 }
 
+// 积分抵扣
+.points-section {
+  background: #fff;
+  margin: 20rpx;
+  border-radius: 16rpx;
+  padding: 24rpx;
+
+  .points-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .points-left {
+      flex: 1;
+
+      .points-label {
+        font-size: 30rpx;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .points-info {
+        display: block;
+        font-size: 24rpx;
+        color: #ff9500;
+        margin-top: 8rpx;
+      }
+    }
+
+    .points-right {
+      display: flex;
+      align-items: center;
+
+      .points-discount {
+        font-size: 30rpx;
+        color: #ff4d4f;
+        font-weight: bold;
+        margin-right: 16rpx;
+      }
+
+      .points-switch {
+        width: 80rpx;
+        height: 44rpx;
+        background: #ddd;
+        border-radius: 22rpx;
+        position: relative;
+        transition: background 0.3s;
+
+        .switch-dot {
+          width: 40rpx;
+          height: 40rpx;
+          background: #fff;
+          border-radius: 50%;
+          position: absolute;
+          top: 2rpx;
+          left: 2rpx;
+          transition: left 0.3s;
+          box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+        }
+
+        &.active {
+          background: #07c160;
+
+          .switch-dot {
+            left: 38rpx;
+          }
+        }
+      }
+    }
+  }
+
+  .points-rule {
+    font-size: 22rpx;
+    color: #999;
+    margin-top: 16rpx;
+    padding-top: 16rpx;
+    border-top: 1rpx solid #f5f5f5;
+  }
+}
+
 // 备注
 .remark-section {
   display: flex;
@@ -205,6 +285,10 @@
     .free-shipping {
       color: #07c160;
     }
+
+    .discount-amount {
+      color: #ff4d4f;
+    }
   }
 
   .shipping-tip {
@@ -240,6 +324,12 @@
       font-size: 40rpx;
       color: #ff4d4f;
       font-weight: bold;
+    }
+
+    .points-tip {
+      font-size: 22rpx;
+      color: #999;
+      margin-left: 8rpx;
     }
   }
 

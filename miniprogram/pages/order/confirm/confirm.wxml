@@ -38,11 +38,28 @@
     <view class="section-title">支付方式</view>
     <view class="payment-item selected">
       <view class="payment-info">
-        <text class="payment-name">货到付款</text>
-        <text class="payment-desc">配送时支付现金或扫码</text>
+        <text class="payment-name">微信支付</text>
+        <text class="payment-desc">提交订单后将跳转微信支付</text>
       </view>
       <view class="payment-check">✓</view>
     </view>
+  </view>
+
+  <!-- 积分抵扣 -->
+  <view class="points-section" wx:if="{{pointsInfo && pointsInfo.points > 0}}">
+    <view class="points-row" bindtap="onTogglePoints">
+      <view class="points-left">
+        <text class="points-label">积分抵扣</text>
+        <text class="points-info">可用{{pointsInfo.points}}积分，抵扣¥{{pointsInfo.canDeductAmount}}</text>
+      </view>
+      <view class="points-right">
+        <text class="points-discount" wx:if="{{usePoints}}">-¥{{pointsDiscount}}</text>
+        <view class="points-switch {{usePoints ? 'active' : ''}}">
+          <view class="switch-dot"></view>
+        </view>
+      </view>
+    </view>
+    <view class="points-rule">{{pointsInfo.rule}}</view>
   </view>
 
   <!-- 订单备注 -->
@@ -62,6 +79,10 @@
       <text wx:if="{{shippingFee > 0}}">¥{{shippingFee}}</text>
       <text wx:else class="free-shipping">免运费</text>
     </view>
+    <view class="amount-row" wx:if="{{usePoints && pointsToUse > 0}}">
+      <text>积分抵扣</text>
+      <text class="discount-amount">-¥{{pointsDiscount}}</text>
+    </view>
     <view class="shipping-tip" wx:if="{{shippingFee > 0}}">
       <text wx:if="{{shippingFee === 15}}">满100元运费10元，满200元免运费</text>
       <text wx:else>满200元免运费</text>
@@ -73,7 +94,8 @@
     <view class="total-info">
       <text>合计：</text>
       <text class="total-price">¥{{totalAmount}}</text>
+      <text class="points-tip" wx:if="{{usePoints && pointsToUse > 0}}">（已抵扣{{pointsToUse}}积分）</text>
     </view>
-    <view class="submit-btn" bindtap="onSubmit">货到付款 下单</view>
+    <view class="submit-btn" bindtap="onSubmit">提交订单</view>
   </view>
 </view>

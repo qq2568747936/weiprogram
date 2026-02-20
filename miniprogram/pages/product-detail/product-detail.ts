@@ -12,6 +12,7 @@ interface PageData {
   imageList: string[]
   isLoggedIn: boolean
   quantity: number
+  shareCode: string
 }
 
 Page<PageData, WechatMiniprogram.Page.CustomOption>({
@@ -23,7 +24,8 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
     currentImage: 0,
     imageList: [],
     isLoggedIn: false,
-    quantity: 1
+    quantity: 1,
+    shareCode: ''
   },
 
   onLoad(options: any) {
@@ -154,6 +156,11 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
   checkLogin() {
     const app = getApp<IAppOption>()
     this.setData({ isLoggedIn: app.globalData.isLogin })
+    
+    // 已登录用户预先创建分享码
+    if (app.globalData.isLogin && this.data.productId && !this.data.shareCode) {
+      this.createShareRecord()
+    }
   },
 
   // 加入购物车
@@ -227,13 +234,56 @@ Page<PageData, WechatMiniprogram.Page.CustomOption>({
     }
   },
 
-  // 分享
-  onShareAppMessage() {
+  // 创建分享记录并获取分享码
+  async createShareRecord() {
+    if (!this.data.isLoggedIn) return ''
+    
+    try {
+      const res = await post<{ code: number; data: { shareCode: string; hasPurchased: boolean; message: string } }>(
+        apiPath.eggsShare,
+        { productId: this.data.productId }
+      )
+      if (res.code === 200 && res.data) {
+        this.setData({ shareCode: res.data.shareCode })
+        return res.data.shareCode
+      }
+    } catch (e) {
+      console.error('创建分享记录失败:', e)
+    }
+    return ''
+  },
+
+  // 分享 - 使用 Promise 方式支持异步获取分享参数
+  onShareAppMessage(): WechatMiniprogram.Page.ICustomShareContent {
     const product = this.data.product
+    
+    // 已登录用户且有分享码，使用分享落地页
+    if (this.data.isLoggedIn && this.data.shareCode) {
+      return {
+        title: `我已经吃过了，新鲜味道不错，推荐给你尝尝~`,
+        path: `/pages/share-landing/share-landing?code=${this.data.shareCode}`,
+        imageUrl: product?.image || ''
+      }
+    }
+    
+    // 未登录或无分享码，使用普通分享
     return {
-      title: (product && product.name) || '轻养鲜贸易',
+      title: product?.name || '轻养鲜贸易',
       path: `/pages/product-detail/product-detail?id=${this.data.productId}`,
-      imageUrl: (product && product.image) || ''
+      imageUrl: product?.image || ''
+    }
+  },
+
+  // 点击分享按钮时先创建分享记录
+  async onShareTap() {
+    if (!this.data.isLoggedIn) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
+      return
+    }
+    
+    // 如果没有分享码，创建一个
+    if (!this.data.shareCode) {
+      await this.createShareRecord()
     }
   }
 })

@@ -1,6 +1,15 @@
-import { get, put } from '../../../utils/request'
+import { get, put, post } from '../../../utils/request'
 import { apiPath } from '../../../config'
-import { Order, OrderStatusMap } from '../../../types/index'
+import { Order, OrderStatusMap, ApiResponse } from '../../../types/index'
+
+interface PayParams {
+  appId: string
+  timeStamp: string
+  nonceStr: string
+  package: string
+  signType: string
+  paySign: string
+}
 
 // 格式化时间为北京时间
 function formatTime(dateStr: string): string {
@@ -18,7 +27,9 @@ function formatTime(dateStr: string): string {
 Page({
   data: {
     order: null as Order | null,
-    statusMap: OrderStatusMap
+    statusMap: OrderStatusMap,
+    paying: false,
+    shareCode: ''
   },
 
   orderId: 0,
@@ -95,6 +106,95 @@ Page({
       }
     } catch (e) {
       wx.showToast({ title: '操作失败', icon: 'none' })
+    }
+  },
+
+  // 去支付
+  async onPay() {
+    if (this.data.paying || !this.data.order) return
+
+    this.setData({ paying: true })
+    wx.showLoading({ title: '获取支付参数...' })
+
+    try {
+      const payRes = await post<ApiResponse<PayParams>>(apiPath.paymentCreate, { orderId: this.orderId })
+
+      wx.hideLoading()
+
+      if (payRes.code !== 200 || !payRes.data) {
+        wx.showToast({ title: payRes.message || '获取支付参数失败', icon: 'none' })
+        return
+      }
+
+      const payParams = payRes.data
+      wx.requestPayment({
+        timeStamp: payParams.timeStamp,
+        nonceStr: payParams.nonceStr,
+        package: payParams.package,
+        signType: payParams.signType as 'MD5' | 'HMAC-SHA256',
+        paySign: payParams.paySign,
+        success: () => {
+          wx.showToast({ title: '支付成功', icon: 'success' })
+          this.loadOrder()
+        },
+        fail: (err) => {
+          console.error('支付失败:', err)
+          if (!err.errMsg.includes('cancel')) {
+            wx.showToast({ title: '支付失败', icon: 'none' })
+          }
+        }
+      })
+    } catch (error) {
+      wx.hideLoading()
+      wx.showToast({ title: '支付失败', icon: 'none' })
+    } finally {
+      this.setData({ paying: false })
+    }
+  },
+
+  // 创建分享记录
+  async onShareTap() {
+    const order = this.data.order
+    if (!order || !order.items || order.items.length === 0) return
+    
+    // 使用订单中第一个商品进行分享
+    const productId = order.items[0].productId
+    try {
+      const res = await post<{ code: number; data: { shareCode: string } }>(
+        apiPath.eggsShare,
+        { productId }
+      )
+      if (res.code === 200 && res.data) {
+        this.setData({ shareCode: res.data.shareCode })
+      }
+    } catch (e) {
+      console.error('创建分享记录失败:', e)
+    }
+  },
+
+  // 分享
+  onShareAppMessage() {
+    const order = this.data.order
+    if (!order || !order.items || order.items.length === 0) {
+      return { title: '轻养鲜贸易', path: '/pages/index/index' }
+    }
+    
+    const item = order.items[0]
+    const app = getApp<IAppOption>()
+    const nickname = app.globalData.userInfo?.nickname || '好友'
+    
+    if (this.data.shareCode) {
+      return {
+        title: `${nickname}推荐：${item.productName}`,
+        path: `/pages/share-landing/share-landing?code=${this.data.shareCode}`,
+        imageUrl: item.productImage || ''
+      }
+    }
+    
+    return {
+      title: item.productName,
+      path: `/pages/product-detail/product-detail?id=${item.productId}`,
+      imageUrl: item.productImage || ''
     }
   }
 })

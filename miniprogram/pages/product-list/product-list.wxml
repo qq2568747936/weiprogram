@@ -36,7 +36,7 @@
       <view class="product-image-wrapper">
         <image 
           class="product-image" 
-          src="{{item.image || ''}}" 
+          src="{{item.image || '/images/placeholder.svg'}}" 
           mode="aspectFill"
           lazy-load="{{true}}"
           binderror="onImageError"
@@ -84,6 +84,6 @@
   <!-- 加载更多 -->
   <view class="load-more" wx:if="{{products.length > 0}}">
     <view class="loading-spinner" wx:if="{{loadingMore}}"></view>
-    <text class="load-more-text">{{loadingMore ? '加载中...' : (hasMore ? '上拉加载更多' : '— 已经到底啦 —')}}</text>
+    <text class="load-more-text">{{loadingMore ? '加载中...' : (hasMore ? '上拉加载更多' : '— 已经到底了 —')}}</text>
   </view>
 </view>

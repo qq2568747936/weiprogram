@@ -3,6 +3,7 @@ const router = express.Router()
 const db = require('../config/database')
 const { userAuth } = require('./user')
 const { toCamelCase } = require('../utils/helpers')
+const { grantPointsForOrder, usePointsForOrder, refundPointsForOrder, POINTS_TO_YUAN } = require('./points')
 
 // 企业微信机器人通知
 async function sendWechatNotify(orderInfo) {
@@ -133,7 +134,7 @@ router.post('/', userAuth, async (req, res) => {
   try {
     await connection.beginTransaction()
     
-    const { addressId, remark, cartIds } = req.body
+    const { addressId, remark, cartIds, usePoints } = req.body
     
     // 获取收货地址
     const [addresses] = await connection.query(
@@ -201,15 +202,37 @@ router.post('/', userAuth, async (req, res) => {
       shippingFee = 10
     }
     
-    // 总金额 = 商品金额 + 运费
-    const totalAmount = goodsAmount + shippingFee
+    // 处理积分抵扣
+    let pointsUsed = 0
+    let pointsDiscount = 0
+    
+    if (usePoints && usePoints > 0) {
+      // 获取用户当前积分
+      const [users] = await connection.query('SELECT points FROM users WHERE id = ?', [req.user.userId])
+      if (users.length > 0) {
+        const userPoints = users[0].points || 0
+        // 实际可使用的积分
+        pointsUsed = Math.min(usePoints, userPoints)
+        // 计算抵扣金额
+        pointsDiscount = parseFloat((pointsUsed * POINTS_TO_YUAN).toFixed(2))
+        // 抵扣金额不能超过商品金额+运费
+        const maxDiscount = goodsAmount + shippingFee
+        if (pointsDiscount > maxDiscount) {
+          pointsDiscount = maxDiscount
+          pointsUsed = Math.ceil(pointsDiscount / POINTS_TO_YUAN)
+        }
+      }
+    }
+    
+    // 总金额 = 商品金额 + 运费 - 积分抵扣
+    const totalAmount = goodsAmount + shippingFee - pointsDiscount
     
     // 创建订单
     const orderNo = generateOrderNo()
     const [orderResult] = await connection.query(
-      `INSERT INTO orders (order_no, user_id, goods_amount, shipping_fee, total_amount, remark, receiver_name, receiver_phone, receiver_address)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [orderNo, req.user.userId, goodsAmount, shippingFee, totalAmount, remark || '', address.name, address.phone, fullAddress]
+      `INSERT INTO orders (order_no, user_id, goods_amount, shipping_fee, total_amount, remark, points_used, points_discount, receiver_name, receiver_phone, receiver_address)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [orderNo, req.user.userId, goodsAmount, shippingFee, totalAmount, remark || '', pointsUsed, pointsDiscount, address.name, address.phone, fullAddress]
     )
     
     const orderId = orderResult.insertId
@@ -238,11 +261,17 @@ router.post('/', userAuth, async (req, res) => {
     
     await connection.commit()
     
+    // 扣除用户积分（在事务提交后执行）
+    if (pointsUsed > 0) {
+      await usePointsForOrder(req.user.userId, orderId, orderNo, pointsUsed)
+    }
+    
     // 发送企业微信通知（异步，不阻塞响应）
     sendWechatNotify({
       orderNo,
       goodsAmount: goodsAmount.toFixed(2),
       shippingFee: shippingFee.toFixed(2),
+      pointsDiscount: pointsDiscount.toFixed(2),
       totalAmount: totalAmount.toFixed(2),
       receiverName: address.name,
       receiverPhone: address.phone,
@@ -261,7 +290,9 @@ router.post('/', userAuth, async (req, res) => {
       data: {
         orderId,
         orderNo,
-        totalAmount: totalAmount.toFixed(2)
+        totalAmount: totalAmount.toFixed(2),
+        pointsUsed,
+        pointsDiscount: pointsDiscount.toFixed(2)
       }
     })
   } catch (error) {
@@ -312,6 +343,12 @@ router.put('/:id/cancel', userAuth, async (req, res) => {
     await connection.query('UPDATE orders SET status = 4 WHERE id = ?', [id])
     
     await connection.commit()
+    
+    // 返还积分（如果使用了积分）
+    if (order.points_used > 0) {
+      await refundPointsForOrder(req.user.userId, order.id, order.order_no, order.points_used)
+    }
+    
     res.json({ code: 200, message: '订单已取消' })
   } catch (error) {
     await connection.rollback()
@@ -335,7 +372,9 @@ router.put('/:id/complete', userAuth, async (req, res) => {
       return res.status(404).json({ code: 404, message: '订单不存在' })
     }
     
-    if (orders[0].status !== 2) {
+    const order = orders[0]
+    
+    if (order.status !== 2) {
       return res.status(400).json({ code: 400, message: '订单状态不正确' })
     }
     
@@ -344,7 +383,22 @@ router.put('/:id/complete', userAuth, async (req, res) => {
       [id]
     )
     
-    res.json({ code: 200, message: '确认收货成功' })
+    // 发放积分（根据实际支付金额，即 total_amount）
+    const earnedPoints = await grantPointsForOrder(
+      req.user.userId, 
+      order.id, 
+      order.order_no, 
+      parseFloat(order.total_amount)
+    )
+    
+    res.json({ 
+      code: 200, 
+      message: '确认收货成功',
+      data: {
+        earnedPoints,
+        message: earnedPoints > 0 ? `恭喜获得${earnedPoints}积分！` : ''
+      }
+    })
   } catch (error) {
     res.status(500).json({ code: 500, message: '确认收货失败' })
   }
@@ -402,6 +456,8 @@ router.put('/admin/:id/status', authMiddleware, async (req, res) => {
       return res.status(404).json({ code: 404, message: '订单不存在' })
     }
     
+    const order = orders[0]
+    
     // 根据状态更新对应的时间字段
     let updateSql = 'UPDATE orders SET status = ?'
     const params = [status]
@@ -418,6 +474,21 @@ router.put('/admin/:id/status', authMiddleware, async (req, res) => {
     params.push(id)
     
     await db.query(updateSql, params)
+    
+    // 订单完成时发放积分
+    if (status === 3 && order.status !== 3) {
+      await grantPointsForOrder(
+        order.user_id, 
+        order.id, 
+        order.order_no, 
+        parseFloat(order.total_amount)
+      )
+    }
+    
+    // 订单取消时返还积分
+    if (status === 4 && order.status !== 4 && order.points_used > 0) {
+      await refundPointsForOrder(order.user_id, order.id, order.order_no, order.points_used)
+    }
     
     const statusText = ['待确认', '已确认', '配送中', '已完成', '已取消'][status]
     res.json({ code: 200, message: `订单状态已更新为：${statusText}` })

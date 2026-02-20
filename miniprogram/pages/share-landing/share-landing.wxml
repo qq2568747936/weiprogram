@@ -1,0 +1,71 @@
+<view class="container">
+  <!-- 顶部装饰 -->
+  <view class="top-decor">
+    <view class="cloud cloud-1"></view>
+    <view class="cloud cloud-2"></view>
+    <view class="sun"></view>
+  </view>
+
+  <!-- 推荐人卡片 -->
+  <view class="recommender-card">
+    <view class="recommender-avatar-wrap">
+      <image class="recommender-avatar" src="{{sharer.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="avatar-badge">
+        <text class="badge-icon">🥚</text>
+      </view>
+    </view>
+    <view class="recommender-info">
+      <text class="recommender-name">{{sharer.nickname || '好友'}}</text>
+      <text class="recommender-label">向你推荐了好物</text>
+    </view>
+  </view>
+
+  <!-- 推荐语气泡 -->
+  <view class="speech-bubble">
+    <view class="bubble-content">
+      <text class="bubble-text">"我已经吃过了，新鲜而且味道不错，推荐给你尝尝~"</text>
+    </view>
+    <view class="bubble-arrow"></view>
+  </view>
+
+  <!-- 商品卡片 -->
+  <view class="product-card" bindtap="onViewProduct">
+    <view class="product-image-wrap">
+      <image class="product-image" src="{{product.image}}" mode="aspectFill"></image>
+      <view class="product-tag">好友推荐</view>
+    </view>
+    <view class="product-info">
+      <text class="product-name">{{product.name}}</text>
+      <text class="product-desc" wx:if="{{product.description}}">{{product.description}}</text>
+      <view class="product-price-row">
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{product.price}}</text>
+        <text class="price-unit">/{{product.unit}}</text>
+      </view>
+    </view>
+    <view class="view-btn">
+      <text>查看详情</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-tip">
+    <view class="tip-icon">🌾</view>
+    <text class="tip-text">轻养鲜贸易 · 新鲜直达</text>
+  </view>
+
+  <!-- 登录提示 -->
+  <view class="login-tip-card" wx:if="{{!isLoggedIn}}">
+    <text class="login-tip-icon">🥚</text>
+    <text class="login-tip-text">登录后查看商品详情</text>
+    <view class="login-tip-btn" bindtap="onGoLogin">去登录</view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <view class="btn-primary" bindtap="onViewProduct">
+      <text>立即查看商品</text>
+    </view>
+  </view>
+</view>

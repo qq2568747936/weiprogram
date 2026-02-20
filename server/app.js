@@ -69,10 +69,15 @@ router.use('/shop', require('./routes/shop'))
 
 // 用户相关路由
 const { router: userRouter } = require('./routes/user')
+const { router: pointsRouter } = require('./routes/points')
+const { router: eggsRouter } = require('./routes/eggs')
 router.use('/user', userRouter)
+router.use('/points', pointsRouter)
+router.use('/eggs', eggsRouter)
 router.use('/address', require('./routes/address'))
 router.use('/cart', require('./routes/cart'))
 router.use('/orders', require('./routes/orders'))
+router.use('/payment', require('./routes/payment'))
 router.use('/upload', require('./routes/upload'))
 
 app.use('/miniapp-api', router)

@@ -39,6 +39,23 @@ export const apiPath = {
   userLogin: '/user/login',
   userCheck: '/user/check',
   userProfile: '/user/profile',
+  userBindPhoneByCode: '/user/bindPhoneByCode',
+  userBindPhone: '/user/bindPhone',
+  userUnbindPhone: '/user/unbindPhone',
+  
+  // 积分相关
+  pointsInfo: '/points/info',
+  pointsLog: '/points/log',
+  pointsCalculate: '/points/calculate',
+  
+  // 鸡蛋分享奖励
+  eggsInfo: '/eggs/info',
+  eggsShare: '/eggs/share',
+  eggsClick: '/eggs/click',
+  eggsShareInfo: '/eggs/share-info',
+  eggsLog: '/eggs/log',
+  eggsDelivery: '/eggs/delivery',
+  eggsDeliveries: '/eggs/deliveries',
   
   // 收货地址
   addressList: '/address',
@@ -51,7 +68,12 @@ export const apiPath = {
   
   // 订单
   orderList: '/orders',
-  orderCreate: '/orders'
+  orderCreate: '/orders',
+  
+  // 支付
+  paymentCreate: '/payment/create',
+  paymentStatus: '/payment/status/',
+  paymentClose: '/payment/close'
 }
 
 // 主题色

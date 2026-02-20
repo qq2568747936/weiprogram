@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的鸡蛋",
+  "navigationBarBackgroundColor": "#FFF5E6",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true
+}

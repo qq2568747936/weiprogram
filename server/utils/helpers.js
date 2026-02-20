@@ -84,18 +84,18 @@ function getPagination(query, maxLimit = 100) {
 /**
  * 补全图片 URL
  * - 如果已经是完整 URL，直接返回
- * - 如果是相对路径（测试数据），返回空字符串让前端使用默认图片
+ * - 如果是相对路径（测试数据），返回 null 让前端过滤
  * @param {string} imagePath - 图片路径
- * @returns {string} 完整的图片 URL 或空字符串
+ * @returns {string|null} 完整的图片 URL 或 null
  */
 function normalizeImageUrl(imagePath) {
-  if (!imagePath) return ''
+  if (!imagePath) return null
   // 已经是完整 URL，直接返回
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('data:')) {
     return imagePath
   }
-  // 相对路径是测试数据，返回空让前端显示默认图片
-  return ''
+  // 相对路径是测试数据，返回 null 让前端过滤
+  return null
 }
 
 /**
@@ -110,13 +110,18 @@ function normalizeProductImages(data) {
   if (data && typeof data === 'object') {
     const result = { ...data }
     if (result.image) {
-      result.image = normalizeImageUrl(result.image)
+      const normalized = normalizeImageUrl(result.image)
+      result.image = normalized || ''
     }
     if (result.images && Array.isArray(result.images)) {
-      result.images = result.images.map(img => normalizeImageUrl(img))
+      // 过滤掉无效的图片 URL
+      result.images = result.images
+        .map(img => normalizeImageUrl(img))
+        .filter(img => img !== null && img !== '')
     }
     if (result.icon) {
-      result.icon = normalizeImageUrl(result.icon)
+      const normalized = normalizeImageUrl(result.icon)
+      result.icon = normalized || ''
     }
     return result
   }

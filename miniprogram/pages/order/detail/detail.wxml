@@ -2,7 +2,8 @@
   <!-- 订单状态 -->
   <view class="status-card status-{{order.status}}">
     <text class="status-text">{{statusMap[order.status]}}</text>
-    <text class="status-desc" wx:if="{{order.status === 0}}">商家确认后将安排配送</text>
+    <text class="status-desc" wx:if="{{order.status === 0 && order.payStatus === 0}}">请尽快完成支付</text>
+    <text class="status-desc" wx:if="{{order.status === 0 && order.payStatus === 1}}">商家确认后将安排配送</text>
     <text class="status-desc" wx:if="{{order.status === 1}}">商家已确认，即将配送</text>
     <text class="status-desc" wx:if="{{order.status === 2}}">商品正在配送中</text>
     <text class="status-desc" wx:if="{{order.status === 3}}">感谢您的购买</text>
@@ -59,9 +60,21 @@
     </view>
   </view>
 
+  <!-- 分享得鸡蛋提示 -->
+  <view class="share-egg-section" wx:if="{{order.status >= 1 && order.status <= 3}}">
+    <view class="share-egg-tip">
+      <text class="egg-icon">🥚</text>
+      <text class="tip-text">分享商品给好友，好友点击后可获得鸡蛋奖励</text>
+    </view>
+    <button class="share-egg-btn" open-type="share" bindtap="onShareTap">
+      分享得鸡蛋
+    </button>
+  </view>
+
   <!-- 底部操作 -->
   <view class="footer" wx:if="{{order.status === 0 || order.status === 2}}">
     <view class="btn cancel" wx:if="{{order.status === 0}}" bindtap="onCancelOrder">取消订单</view>
+    <view class="btn primary" wx:if="{{order.status === 0 && order.payStatus === 0}}" bindtap="onPay">去支付</view>
     <view class="btn primary" wx:if="{{order.status === 2}}" bindtap="onConfirmReceive">确认收货</view>
   </view>
 </view>

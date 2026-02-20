@@ -31,7 +31,7 @@
         <swiper-item wx:for="{{imageList}}" wx:key="index">
           <image 
             class="product-image" 
-            src="{{item}}" 
+            src="{{item || '/images/placeholder.svg'}}" 
             mode="aspectFill"
             bindtap="onPreviewImage"
             data-url="{{item}}"
@@ -112,7 +112,7 @@
           wx:for="{{product.images}}" 
           wx:key="index"
           class="detail-image" 
-          src="{{item}}" 
+          src="{{item || '/images/placeholder.svg'}}" 
           mode="widthFix"
           lazy-load="{{true}}"
           bindtap="onPreviewDetailImage"
@@ -153,11 +153,24 @@
 
     <!-- 底部操作栏 -->
     <view class="bottom-bar">
-      <view class="bar-item text-item" bindtap="onGoHome">首页</view>
-      <button class="bar-item text-item" open-type="contact">客服</button>
-      <button class="bar-item text-item" open-type="share">分享</button>
-      <view class="bar-item btn-item btn-cart" bindtap="onAddCart">加入购物车</view>
-      <view class="bar-item btn-item btn-buy" bindtap="onBuyTap">立即购买</view>
+      <view class="bar-left">
+        <view class="bar-icon-item" bindtap="onGoHome">
+          <text class="icon-text">🏠</text>
+          <text class="icon-label">首页</text>
+        </view>
+        <button class="bar-icon-item" open-type="contact">
+          <text class="icon-text">💬</text>
+          <text class="icon-label">客服</text>
+        </button>
+        <button class="bar-icon-item" open-type="share" catchtap="onShareTap">
+          <text class="icon-text">🥚</text>
+          <text class="icon-label">分享得蛋</text>
+        </button>
+      </view>
+      <view class="bar-right">
+        <view class="bar-btn btn-cart" bindtap="onAddCart">加入购物车</view>
+        <view class="bar-btn btn-buy" bindtap="onBuyTap">立即购买</view>
+      </view>
     </view>
   </block>
 </view>
